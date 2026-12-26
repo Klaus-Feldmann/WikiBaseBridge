@@ -1,0 +1,76 @@
+[
+  {
+    "name": "wbb_wikidata_page",
+    "columns": [
+      {
+        "name": "sbwp_page",
+        "type": "integer",
+        "options": {
+          "notnull": true,
+          "unsigned": true
+        }
+      },
+      {
+        "name": "sbwp_mode",
+        "type": "binary",
+        "options": {
+          "notnull": true,
+          "length": 16
+        }
+      },
+      {
+        "name": "sbwp_item",
+        "type": "binary",
+        "options": {
+          "notnull": false,
+          "length": 32
+        }
+      },
+      {
+        "name": "sbwp_site",
+        "type": "binary",
+        "options": {
+          "notnull": false,
+          "length": 80
+        }
+      },
+      {
+        "name": "sbwp_title",
+        "type": "binary",
+        "options": {
+          "notnull": false,
+          "length": 1024
+        }
+      },
+      {
+        "name": "sbwp_updated",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      }
+    ],
+    "indexes": [
+      {
+        "name": "sbwp_item",
+        "columns": [
+          "sbwp_item"
+        ],
+        "unique": false
+      },
+      {
+        "name": "sbwp_source",
+        "columns": [
+          "sbwp_site",
+          "sbwp_title"
+        ],
+        "unique": false
+      }
+    ],
+    "pk": [
+      "sbwp_page"
+    ]
+  }
+]

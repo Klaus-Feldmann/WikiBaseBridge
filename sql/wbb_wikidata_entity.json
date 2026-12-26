@@ -1,0 +1,104 @@
+[
+  {
+    "name": "wbb_wikidata_entity",
+    "columns": [
+      {
+        "name": "sbwe_id",
+        "type": "binary",
+        "options": {
+          "notnull": true,
+          "length": 32
+        }
+      },
+      {
+        "name": "sbwe_state",
+        "type": "binary",
+        "options": {
+          "notnull": true,
+          "length": 12
+        }
+      },
+      {
+        "name": "sbwe_target",
+        "type": "binary",
+        "options": {
+          "notnull": false,
+          "length": 32
+        }
+      },
+      {
+        "name": "sbwe_confirmed",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      },
+      {
+        "name": "sbwe_attempt",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      },
+      {
+        "name": "sbwe_lease",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      },
+      {
+        "name": "sbwe_error",
+        "type": "blob",
+        "options": {
+          "notnull": false,
+          "length": 65535
+        }
+      },
+      {
+        "name": "sbwe_data",
+        "type": "blob",
+        "options": {
+          "notnull": false,
+          "length": 16777216
+        }
+      },
+      {
+        "name": "sbwe_revision",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      },
+      {
+        "name": "sbwe_payload_at",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      }
+    ],
+    "indexes": [
+      {
+        "name": "sbwe_target",
+        "columns": [
+          "sbwe_target"
+        ],
+        "unique": false
+      }
+    ],
+    "pk": [
+      "sbwe_id"
+    ]
+  }
+]

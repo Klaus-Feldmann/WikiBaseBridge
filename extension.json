@@ -1,0 +1,89 @@
+{
+	"name": "WikiBaseBridge",
+	"url": "https://github.com/Klaus-Feldmann/WikiBaseBridge",
+	"namemsg": "wbb-name",
+	"version": "1.0.0-alpha.3",
+	"license-name": "GPL-2.0-or-later",
+	"author": "Softwaredesign: [https://aufeinwort.info/ Klaus Feldmann / AufEinWort], Programmierung: ChatGPT/Sophos.",
+	"type": "wikibase",
+	"manifest_version": 2,
+	"requires": {
+		"MediaWiki": ">= 1.47.0",
+		"platform": {
+			"php": ">= 8.3"
+		}
+	},
+	"AutoloadNamespaces": {
+		"WikiBaseBridge\\": "src/"
+	},
+	"Hooks": {
+		"ExtensionTypes": "WikiBaseBridge\\Hooks::onExtensionTypes",
+		"ScribuntoExternalLibraries": "WikiBaseBridge\\Hooks::onScribuntoExternalLibraries",
+		"ParserFirstCallInit": "WikiBaseBridge\\Hooks::onParserFirstCallInit",
+		"GetDoubleUnderscoreIDs": "WikiBaseBridge\\Hooks::onGetDoubleUnderscoreIDs",
+		"BeforePageDisplay": "WikiBaseBridge\\Hooks::onBeforePageDisplay",
+		"LoadExtensionSchemaUpdates": "WikiBaseBridge\\Hooks::onLoadExtensionSchemaUpdates",
+		"LinksUpdateComplete": "WikiBaseBridge\\Hooks::onLinksUpdateComplete",
+		"PageSaveComplete": "WikiBaseBridge\\Hooks::onPageSaveComplete",
+		"PageDeleteComplete": "WikiBaseBridge\\Hooks::onPageDeleteComplete",
+		"PageMoveComplete": "WikiBaseBridge\\Hooks::onPageMoveComplete",
+		"InfoAction": "WikiBaseBridge\\WikidataPagePresentation::info",
+		"SidebarBeforeOutput": "WikiBaseBridge\\WikidataPagePresentation::toolbox",
+		"SkinTemplateGetLanguageLink": "WikiBaseBridge\\WikidataPagePresentation::languageUrl",
+		"ParserOptionsRegister": "WikiBaseBridge\\ParserAccessAuthority::register",
+		"PageRenderingHash": "WikiBaseBridge\\ParserAccessAuthority::hash"
+	},
+	"ExtensionMessagesFiles": {
+		"WikiBaseBridgeMagic": "WikiBaseBridge.i18n.magic.php"
+	},
+	"APIModules": {
+		"wbbproperties": "WikiBaseBridge\\ApiProperties",
+		"wbbwikidatastatus": "WikiBaseBridge\\ApiWikidataStatus"
+	},
+	"MessagesDirs": {
+		"WikiBaseBridge": [
+			"i18n"
+		]
+	},
+	"config": {
+		"WikiBaseBridgeLocalSiteId": {
+			"value": null,
+			"description": "Optional local site ID for the compatible Lua view (distinct from the Wikidata source site)."
+		},
+		"WikiBaseBridgeWikidataAutoNamespaces": {
+			"value": null,
+			"description": "Namespaces for automatic Wikidata assignments. Null uses the main namespace by default."
+		},
+		"WikiBaseBridgeWikidataExplicitNamespaces": {
+			"value": null,
+			"description": "Namespaces for Wikidata assignments with an explicit ID or source title. Null permits all regular namespaces (nonnegative namespace IDs), including talk and extension namespaces."
+		},
+		"WikiBaseBridgeWikidataRefreshInterval": {
+			"value": 0,
+			"description": "Seconds before demand-based revalidation of a confirmed object. Zero disables it."
+		},
+		"WikiBaseBridgeWikidataMissingRefreshInterval": {
+			"value": 0,
+			"description": "Seconds before revalidation of confirmed absence. Zero disables it."
+		},
+		"WikiBaseBridgeWikidataRetryDelay": {
+			"value": 3600,
+			"description": "Minimum seconds after a failed lookup or shared Wikidata connection failure before a new attempt on demand."
+		},
+		"WikiBaseBridgeWikidataRefreshOnPageSave": {
+			"value": true,
+			"description": "Request background revalidation when an associated local page is saved."
+		},
+		"WikiBaseBridgeWikidataSourceSite": {
+			"value": "dewiki",
+			"description": "Source wiki for automatic title associations and explicit source titles; not the local wiki site ID."
+		}
+	},
+	"descriptionmsg": "wbb-desc",
+	"JobClasses": {
+		"wbbWikidataRefresh": {
+			"class": "WikiBaseBridge\\WikidataRefreshJob",
+			"needsPage": false
+		}
+	}
+}

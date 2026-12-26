@@ -1,0 +1,87 @@
+[
+  {
+    "name": "wbb_wikidata_sitelink",
+    "columns": [
+      {
+        "name": "sbws_site",
+        "type": "binary",
+        "options": {
+          "notnull": true,
+          "length": 80
+        }
+      },
+      {
+        "name": "sbws_title",
+        "type": "binary",
+        "options": {
+          "notnull": true,
+          "length": 1024
+        }
+      },
+      {
+        "name": "sbws_state",
+        "type": "binary",
+        "options": {
+          "notnull": true,
+          "length": 12
+        }
+      },
+      {
+        "name": "sbws_target",
+        "type": "binary",
+        "options": {
+          "notnull": false,
+          "length": 32
+        }
+      },
+      {
+        "name": "sbws_confirmed",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      },
+      {
+        "name": "sbws_attempt",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      },
+      {
+        "name": "sbws_lease",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      },
+      {
+        "name": "sbws_error",
+        "type": "blob",
+        "options": {
+          "notnull": false,
+          "length": 65535
+        }
+      }
+    ],
+    "indexes": [
+      {
+        "name": "sbws_target",
+        "columns": [
+          "sbws_target"
+        ],
+        "unique": false
+      }
+    ],
+    "pk": [
+      "sbws_site",
+      "sbws_title"
+    ]
+  }
+]

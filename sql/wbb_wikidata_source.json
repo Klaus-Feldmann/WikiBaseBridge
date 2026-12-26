@@ -1,0 +1,54 @@
+[
+  {
+    "name": "wbb_wikidata_source",
+    "columns": [
+      {
+        "name": "sbwr_id",
+        "type": "binary",
+        "options": {
+          "notnull": true,
+          "length": 32
+        }
+      },
+      {
+        "name": "sbwr_until",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      },
+      {
+        "name": "sbwr_probe",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      },
+      {
+        "name": "sbwr_attempt",
+        "type": "bigint",
+        "options": {
+          "notnull": true,
+          "unsigned": true,
+          "default": 0
+        }
+      },
+      {
+        "name": "sbwr_error",
+        "type": "blob",
+        "options": {
+          "notnull": false,
+          "length": 65535
+        }
+      }
+    ],
+    "indexes": [],
+    "pk": [
+      "sbwr_id"
+    ]
+  }
+]
