@@ -41,20 +41,24 @@ final readonly class PageAssociationService {
 	}
 	/** Called only for a published page, after core has written its page_props. No HTTP. */
 	public function sync(int $pageId,?int $expectedRevision=null,bool $invalidateOnChange=false): ?PageAssociation {
-		$changed=false;
-		$result=$this->db->doAtomicSection(__METHOD__,function()use($pageId,$expectedRevision,&$changed){
+		$changed=false;$reconcile=false;
+		$result=$this->db->doAtomicSection(__METHOD__,function()use($pageId,$expectedRevision,&$changed,&$reconcile){
 			$row=$this->db->newSelectQueryBuilder()->select(['page_namespace','page_title','page_latest','page_is_redirect'])->from('page')->where(['page_id'=>$pageId])->forUpdate()->caller(__METHOD__)->fetchRow();
 			if($row===false){$this->pages->remove($pageId);return null;}
 			if($expectedRevision!==null&&(int)$row->page_latest!==$expectedRevision){return null;}
 			$selector=(int)$row->page_is_redirect===1?null:$this->choose($pageId,(int)$row->page_namespace,Title::makeTitle((int)$row->page_namespace,$row->page_title)->getPrefixedText(),$this->publishedSelector($pageId));
-			if($this->pages->read($pageId)!=$selector){
+			$previous=$this->pages->read($pageId);
+			if($previous!=$selector){
 				$changed=true;
+				// An initial implicit auto selector already agrees with an ordinary parse.
+				// Do not queue a second parse for every newly indexed main-namespace page.
+				$reconcile=$previous!==null||$selector?->mode!=='auto';
 				if($selector===null){$this->pages->remove($pageId);}
 				else{$this->pages->write($pageId,$selector,(int)(microtime(true)*1000000));}
 			}
 			return $selector;
 		});
-		if($changed&&$invalidateOnChange){WikidataPageCacheInvalidator::invalidatePages([$pageId]);}
+		if($changed&&$invalidateOnChange){WikidataPageCacheInvalidator::invalidatePages([$pageId],$reconcile);}
 		return $result;
 	}
 	public function selector(Title $title): ?PageAssociation {

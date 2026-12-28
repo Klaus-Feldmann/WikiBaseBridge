@@ -21,7 +21,7 @@ final class Hooks {
 		$updater->addPostDatabaseUpdateMaintenance( MigrateWikidataCacheOnUpdate::class );
 	}
 
-	/** Secondary data rebuilds synchronize the local selector only; never refresh Wikidata. */
+	/** Secondary updates synchronize the selector; a changed selector queues one local reparse, never a Wikidata refresh. */
 	public static function onLinksUpdateComplete( \MediaWiki\Deferred\LinksUpdate\LinksUpdate $update, $ticket ): void {
 		PageAssociationService::create()->sync($update->getPageId(),$update->getRevisionRecord()?->getId(),true);
 	}
@@ -34,7 +34,7 @@ final class Hooks {
 		});
 	}
 	public static function onPageMoveComplete( $old, $new, $user, $pageid, $redirid, $reason, $revision ): void {
-		PageAssociationService::create()->sync($pageid);
+		PageAssociationService::create()->sync($pageid,null,true);
 		if($redirid){PageAssociationService::create()->sync($redirid);}
 	}
 	public static function onPageDeleteComplete( $page, $deleter, $reason, $pageID, $deletedRev, $logEntry, $archivedRevisionCount ): void {

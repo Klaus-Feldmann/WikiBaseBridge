@@ -1,3 +1,11 @@
+# WikiBaseBridge 1.0.0-alpha.4
+
+Fixes stale secondary page data after a changed Wikidata association or confirmed source-data change. The existing cache invalidation now also queues a native revision-guarded, non-recursive `refreshLinksPrioritized` job for affected pages. No new job class, tables, configuration, permissions or dependencies. No forced Wikidata revalidation or new content revision. No global repair of stale memberships on installation.
+
+Tested in isolated MediaWiki 1.47 / SQLite with synthetic stored data, Scribunto and both Parsoid and legacy links-update parsers. The alpha.3 Parsoid regression was reproduced before applying the fix. Q-ID and source-title selectors, newly available data, removal, unchanged selectors and superseded revisions were checked. Native category membership and counts agreed when the initial count jobs ran before reconciliation. Native asynchronous counters can temporarily diverge (or retain a wrong count if delete jobs run before a category row is first inserted); this release does not alter that core behavior. On 2026-12-28 the AufEinWort administrator reported successful selected production checks on MediaWiki 1.47 / MariaDB: null-edit recovery of the RDF page and automatic category reconciliation for an explicitly associated renamed page. Full MariaDB regression coverage remains outstanding.
+
+Upgrade from alpha.3: replace extension files and run `php maintenance/run.php rebuildLocalisationCache --force`. No database update required. Keep normal job processing enabled. See README for assignment examples.
+
 # WikiBaseBridge 1.0.0-alpha.3
 
 First public alpha release of the independent WikiBaseBridge extension. This release consolidates the privately tested alpha.1–alpha.3 builds.

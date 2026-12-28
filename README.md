@@ -1,4 +1,4 @@
-# WikiBaseBridge (WBB) 1.0.0-alpha.3
+# WikiBaseBridge (WBB) 1.0.0-alpha.4
 
 A standalone MediaWiki extension for retrieving, storing and presenting Wikidata data. Neither SemanticWikiSchema nor Wikibase Client is required.
 
@@ -8,6 +8,12 @@ A standalone MediaWiki extension for retrieving, storing and presenting Wikidata
 - With Scribunto: `mw.wbb` and a compatible `mw.wikibase` implementation when Wikibase Client is not installed.
 - Language links, Wikidata links and stored-state diagnostics. Native Action API: `wbbwikidatastatus` and `wbbproperties`.
 - SemanticWikiSchema can optionally use WBB as a data source; SWS owns its own schema bindings, field policies and exports.
+
+## Changes in 1.0.0-alpha.4
+
+- A changed published page selector or changed confirmed source data now invalidates the parser/HTML cache **and** schedules a native, non-recursive `refreshLinksPrioritized` job for affected pages. This reconciles categories and other secondary page data even when Parsoid parsed a Wikidata-dependent template before the new selector became available (e.g. Normdaten and a renamed local article).
+- The native job is tied to the current revision, uses a fresh parse, is deduplicated by MediaWiki, and does not change page content or force a Wikidata revalidation. Initial implicit automatic associations and unchanged selectors/source results do not enqueue a WBB link refresh. RPL, SWS and UAI are not required. No database or configuration changes.
+- Native isolated MediaWiki 1.47 / SQLite regression: reproduced stale memberships with alpha.3 and Parsoid; alpha.4 reconciles explicit source-title and Q-ID assignments, newly confirmed source data, and removal of an explicit assignment. Classic parser also verified, including automatic same-title resolution. Superseded jobs do not overwrite newer revisions; unchanged associations do not enqueue another WBB link job. With category-count jobs processed after the initial category rows exist, native counts match membership. The regression does not modify MediaWiki's asynchronous counter logic; existing stale secondary data is not swept on installation. On 2026-12-28, the AufEinWort administrator reported successful production checks on MediaWiki 1.47 / MariaDB: the stale category disappeared after a null edit of Resource Description Framework (RDF), and an explicitly associated renamed page was removed from its maintenance category on save. This confirms those selected operational cases, not the full MariaDB regression matrix.
 
 ## Changes in 1.0.0-alpha.3
 
@@ -41,6 +47,30 @@ php maintenance/run.php rebuildLocalisationCache --force
 ```
 
 Scribunto is optional for Lua functionality. WBB does not install a local Wikibase repository. Integration with an existing local repository or client is not yet qualified in this release.
+
+## Usage: page associations
+
+WBB resolves the current local page automatically against the configured source wiki (default `dewiki`), using its source page title / Wikidata sitelink, **not** a Wikidata label. The initial automatic policy is main namespace only. Explicit association is allowed in registered regular namespaces by default. Insert at most one distinct selector in the page wikitext (preferably before templates that consume Wikidata):
+
+```wikitext
+{{#wbb-wikidata:|Resource Description Framework}}
+```
+
+Use a different source-wiki title when the local page has been renamed, for example `Resource Description Framework (RDF)`.
+
+```wikitext
+{{#wbb-wikidata:Q54872}}
+```
+
+Use a verified explicit Q-ID to identify the matching Wikidata item directly. The item need not have any Wikipedia article or source-wiki sitelink. The local page title is independent, and WBB does not create external sitelinks.
+
+```wikitext
+{{#wbb-wikidata:||0}}
+```
+
+Disable automatic assignment for this page. This does not suppress tracking categories authored by independent templates. The examples are alternatives, not multiple selectors for the same page. With SemanticWikiSchema and WBB installed, `#sws-wikidata` delegates to the same registration function; no SWS entity is required for WBB's page association.
+
+After a changed assignment, let the MediaWiki job queue process `refreshLinksPrioritized` and any resulting `CategoryCountUpdateJob` jobs. Do not expect category membership to be corrected synchronously on the initial save. Already stale categories from earlier versions can require a separate native links refresh (e.g. RPL).
 
 ## Configuration
 

@@ -2,7 +2,7 @@
 	"name": "WikiBaseBridge",
 	"url": "https://github.com/Klaus-Feldmann/WikiBaseBridge",
 	"namemsg": "wbb-name",
-	"version": "1.0.0-alpha.3",
+	"version": "1.0.0-alpha.4",
 	"license-name": "GPL-2.0-or-later",
 	"author": "Softwaredesign: [https://aufeinwort.info/ Klaus Feldmann / AufEinWort], Programmierung: ChatGPT/Sophos.",
 	"type": "wikibase",

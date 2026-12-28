@@ -4,11 +4,12 @@ declare(strict_types=1);
 namespace WikiBaseBridge;
 
 use MediaWiki\MediaWikiServices;
+use MediaWiki\JobQueue\Jobs\RefreshLinksJob;
 use MediaWiki\Title\Title;
 use Wikimedia\Rdbms\IDatabase;
 use Wikimedia\Rdbms\IDBAccessObject;
 
-/** Invalidate native caches only for local pages whose association data actually changed. */
+/** Invalidate caches and reconcile native secondary data only for affected local pages. */
 final readonly class WikidataPageCacheInvalidator {
 	private WikidataStore $source;
 	private PageAssociationStore $pages;
@@ -31,8 +32,8 @@ final readonly class WikidataPageCacheInvalidator {
 		return self::invalidatePages(array_merge($oldPages,$newPages));
 	}
 
-	public static function invalidatePages(array $ids): array {
-		$services=MediaWikiServices::getInstance();$affected=[];
+	public static function invalidatePages(array $ids,bool $refreshLinks=true): array {
+		$services=MediaWikiServices::getInstance();$affected=[];$jobs=[];
 		foreach(array_unique($ids) as $id){
 			$page=$services->getPageStore()->getPageById((int)$id,IDBAccessObject::READ_LATEST);
 			if($page===null){continue;}
@@ -40,7 +41,16 @@ final readonly class WikidataPageCacheInvalidator {
 			// Delete the metadata as well as touching the page, including two updates within the same second.
 			$services->getParserCache()->deleteOptionsKey($page);$title->invalidateCache();
 			$services->getHTMLCacheUpdater()->purgeTitleUrls($title);$affected[]=(int)$id;
+			// Native link jobs reparse the saved revision after the new association is published.
+			// No root timestamp: never reuse the pre-change parser output, even in the same second.
+			if($refreshLinks&&!$page->isRedirect()&&$page->getLatest()>0){
+				$jobs[]=RefreshLinksJob::newPrioritized($page,[
+					'causeAction'=>'wbb-association-change','causeAgent'=>'WikiBaseBridge',
+					'triggeringRevisionId'=>$page->getLatest(),'recursive'=>false,'useRecursiveLinksUpdate'=>false
+				]);
+			}
 		}
+		if($jobs){$services->getJobQueueGroup()->lazyPush($jobs);}
 		return $affected;
 	}
 }
