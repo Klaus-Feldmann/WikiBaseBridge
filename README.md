@@ -1,4 +1,4 @@
-# WikiBaseBridge (WBB) 1.0.0-alpha.4
+# WikiBaseBridge (WBB) 1.0.0
 
 A standalone MediaWiki extension for retrieving, storing and presenting Wikidata data. Neither SemanticWikiSchema nor Wikibase Client is required.
 
@@ -8,6 +8,12 @@ A standalone MediaWiki extension for retrieving, storing and presenting Wikidata
 - With Scribunto: `mw.wbb` and a compatible `mw.wikibase` implementation when Wikibase Client is not installed.
 - Language links, Wikidata links and stored-state diagnostics. Native Action API: `wbbwikidatastatus` and `wbbproperties`.
 - SemanticWikiSchema can optionally use WBB as a data source; SWS owns its own schema bindings, field policies and exports.
+
+## Release 1.0.0
+
+The regular release retains the tested alpha.4 implementation without functional changes. Its supported scope is standalone Wikidata access, persistent storage, page associations, tracking-category reconciliation and the documented parser, Lua and diagnostic interfaces. It is not a full Wikibase replacement. Existing local Wikibase Client/Repository coexistence and full MariaDB/PostgreSQL migration coverage remain unqualified.
+
+The alpha.4 correction was verified on MediaWiki 1.47 with both link-update parsers in isolated SQLite fixtures and on AufEinWort with MariaDB: the RDF example resolved to Q54872, its saved parser evidence used the corrected source title, and its stale tracking category was absent. For an existing alpha.4 installation, replace the extension files, rebuild the localisation cache and restart persistent PHP/job processes. No database update, configuration change or full links rebuild is needed.
 
 ## Changes in 1.0.0-alpha.4
 
