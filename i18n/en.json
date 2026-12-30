@@ -44,5 +44,7 @@
 	"apihelp-wbbwikidatastatus-param-includeentity": "Request the complete stored entity within the response size limit.",
 	"apihelp-wbbwikidatastatus-param-offset": "Zero-based statement offset; requires property.",
 	"apihelp-wbbwikidatastatus-param-limit": "Maximum complete statements (default 50, max 100); byte limit can reduce the page. Requires property.",
-	"apihelp-wbbwikidatastatus-param-snapshot": "Previously observed statement snapshot; changes prevent continuation. Requires property."
+	"apihelp-wbbwikidatastatus-param-snapshot": "Previously observed statement snapshot; changes prevent continuation. Requires property.",
+	"apihelp-query+wbbdescription-summary": "Returns the stored Wikidata description in the wiki content language for readable pages, without fetching or refreshing data.",
+	"apihelp-query+wbbdescription-param-continue": "Continue with the page ID returned by a previous query."
 }

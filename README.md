@@ -1,4 +1,4 @@
-# WikiBaseBridge (WBB) 1.0.0
+# WikiBaseBridge (WBB) 1.0.2
 
 A standalone MediaWiki extension for retrieving, storing and presenting Wikidata data. Neither SemanticWikiSchema nor Wikibase Client is required.
 
@@ -8,6 +8,23 @@ A standalone MediaWiki extension for retrieving, storing and presenting Wikidata
 - With Scribunto: `mw.wbb` and a compatible `mw.wikibase` implementation when Wikibase Client is not installed.
 - Language links, Wikidata links and stored-state diagnostics. Native Action API: `wbbwikidatastatus` and `wbbproperties`.
 - SemanticWikiSchema can optionally use WBB as a data source; SWS owns its own schema bindings, field policies and exports.
+
+## Release 1.0.2
+
+- Read-only Wikidata search-description fallback for pages with a confirmed local WBB association, including pages without SWS Subjects. The description is read in the wiki content language from the stored canonical entity, with no external requests, new cache rows, jobs or duplicate description storage.
+- Native REST search description hook fills otherwise unclaimed descriptions, respects published SHORTDESC and does not enrich non-public pages in shared search responses. It does not replace active Wikibase Client's native provider.
+- `action=query&prop=wbbdescription` supplies the raw fallback as `wbbdescription` on each authorized page (including with `generator=prefixsearch`, `generator=search` and redirect resolution). The separate property coexists with `prop=description` from other extensions. Optional clients detect the API via `wgWBBSearchDescriptions`.
+- SWS 1.0.6 uses this only after its existing processed description and native description. No schema, settings, page edit or links rebuild is needed for already stored Wikidata descriptions.
+
+Offline native MediaWiki 1.47 / SQLite tests passed for automatic/explicit selectors, disabled, missing, redirect and missing-language cases, native prefix search, Action API, REST hook, local overrides, access checks and unchanged source/job state. On 30 December 2026, the AufEinWort administrator confirmed the search fallback and immediate SWS description precedence with WBB 1.0.2 and SWS 1.0.6 on the production MediaWiki 1.47 / MariaDB installation. No links refresh or reindex was needed. Full database coverage and live standalone REST endpoint testing remain outside this verification.
+
+## Release 1.0.1
+
+- Automatic associations now always follow the **current local page title** and configured source site, including after a page move. A previously confirmed automatic lookup no longer anchors the old title to the local page ID. Explicit Q-ID, source-title and disabled selectors remain unchanged on moves.
+- Existing mismatched automatic selectors are corrected when the page is processed by a native links update (e.g. RPL) or saved. The normal WBB reconciliation path updates affected secondary data. No global migration, schema change, new parameter or manual clearing of source data is required. Review older intentionally renamed pages before a bulk update; explicitly declare their verified Q-ID or source title if different from the current local title.
+- Native offline MediaWiki 1.47 / SQLite regression: reproduced the old selector with 1.0.0; 1.0.1 passed native page moves with and without redirects, stored and current selectors, explicit Q-ID/source-title/disabled selectors, reconciliation of prior moves, and tracking-category removal with both Parsoid and classic links-update parsers. The existing secondary-data regression assertions also passed with both parsers. The AufEinWort administrator confirmed recovery of affected moved pages after the update and targeted RPL on 30 December 2026.
+
+Upgrade from 1.0.0: replace the extension files, restart persistent PHP and job workers, and perform a targeted native links update on previously affected pages. No database update is necessary.
 
 ## Release 1.0.0
 

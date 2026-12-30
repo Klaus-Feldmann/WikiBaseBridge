@@ -1,3 +1,15 @@
+# WikiBaseBridge 1.0.2
+
+Provides independent, read-only Wikidata search descriptions from confirmed stored data in the content language. Adds the native REST description fallback hook and optional Action API property `wbbdescription`; other description providers remain preferred and no existing data or settings are changed. SWS 1.0.6 reads the fallback in its own title search. Replace files and restart persistent PHP processes and job workers; no DB update or RPL is required. Native offline MediaWiki 1.47 / SQLite regression passed; the AufEinWort administrator confirmed productive search fallback and SWS precedence on 30 December 2026, without a links refresh or reindex. Full database coverage and live standalone REST endpoint testing remain outside this verification.
+
+# WikiBaseBridge 1.0.1
+
+Fix automatic Wikidata page associations after local page moves. Automatic lookups use the current local title; an already-resolved old source title no longer overrides it. Explicit Q-ID, source-title and disabled selectors remain stable across moves. No database schema, API, configuration or dependency changes.
+
+Native offline MediaWiki 1.47 / SQLite reproduced the 1.0.0 failure and verified the corrected selectors, persistent associations and tracking-category reconciliation in 1.0.1 (Parsoid and classic links updates), including previously moved pages. The existing secondary-data regression assertions passed with both parsers as well. The AufEinWort administrator confirmed recovery of affected moved pages after the update and targeted RPL on 30 December 2026.
+
+Upgrade: replace files and restart persistent PHP workers and job runners. A targeted links refresh reconciles already affected pages; no global automatic reassignment takes place on installation. Intentionally renamed local pages with different source titles should use an explicit selector. No database update required.
+
 # WikiBaseBridge 1.0.0
 
 Regular release of the standalone WikiBaseBridge, retaining the tested 1.0.0-alpha.4 implementation unchanged. The version metadata and documentation are updated; there are no functional, database, configuration, permissions or dependency changes from alpha.4.

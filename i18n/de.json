@@ -44,5 +44,7 @@
 	"apihelp-wbbwikidatastatus-param-includeentity": "Vollständiges gespeichertes Objekt anfordern, soweit die Antwortbegrenzung dies erlaubt.",
 	"apihelp-wbbwikidatastatus-param-offset": "Nullbasierter Beginn der Aussagenliste; nur mit property.",
 	"apihelp-wbbwikidatastatus-param-limit": "Höchstens so viele vollständige Aussagen (Standard 50, maximal 100); die Byte-Grenze kann das Paket verkleinern. Nur mit property.",
-	"apihelp-wbbwikidatastatus-param-snapshot": "Kennung des bereits beobachteten Aussagebestands; bei Änderung keine Fortsetzung. Nur mit property."
+	"apihelp-wbbwikidatastatus-param-snapshot": "Kennung des bereits beobachteten Aussagebestands; bei Änderung keine Fortsetzung. Nur mit property.",
+	"apihelp-query+wbbdescription-summary": "Gibt die gespeicherte Wikidata-Kurzbeschreibung in der Inhaltssprache des Wikis für lesbare Seiten zurück, ohne Daten abzurufen oder zu aktualisieren.",
+	"apihelp-query+wbbdescription-param-continue": "Mit der von einer vorherigen Abfrage zurückgegebenen Seiten-ID fortfahren."
 }

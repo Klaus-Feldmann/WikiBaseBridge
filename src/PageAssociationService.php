@@ -30,14 +30,12 @@ final readonly class PageAssociationService {
 		$properties=[];foreach($rows as $row){$properties[$row->pp_propname]=$row->pp_value;}
 		return PageAssociation::fromProperties($properties);
 	}
-	private function choose(int $id,int $ns,string $title,?PageAssociation $explicit): ?PageAssociation {
+	private function choose(int $ns,string $title,?PageAssociation $explicit): ?PageAssociation {
 		if($explicit!==null){return self::allows($this->config,$ns,true)?$explicit:null;}
 		if(!self::allows($this->config,$ns,false)){return null;}
-		$site=self::sourceSite($this->config);$old=$this->pages->read($id);
-		// An established automatic association follows page_id when the local page is moved.
-		// An unconfirmed/missing old title is instead replaced by the new title.
-		if($old?->mode==='auto'&&$old->site===$site&&$this->known($old)['status']==='resolved'){return $old;}
-		return PageAssociation::automatic($site,$title);
+		// Automatic association reflects the current local title, not a previously resolved page ID.
+		// Only explicit selectors are stable across renames.
+		return PageAssociation::automatic(self::sourceSite($this->config),$title);
 	}
 	/** Called only for a published page, after core has written its page_props. No HTTP. */
 	public function sync(int $pageId,?int $expectedRevision=null,bool $invalidateOnChange=false): ?PageAssociation {
@@ -46,7 +44,7 @@ final readonly class PageAssociationService {
 			$row=$this->db->newSelectQueryBuilder()->select(['page_namespace','page_title','page_latest','page_is_redirect'])->from('page')->where(['page_id'=>$pageId])->forUpdate()->caller(__METHOD__)->fetchRow();
 			if($row===false){$this->pages->remove($pageId);return null;}
 			if($expectedRevision!==null&&(int)$row->page_latest!==$expectedRevision){return null;}
-			$selector=(int)$row->page_is_redirect===1?null:$this->choose($pageId,(int)$row->page_namespace,Title::makeTitle((int)$row->page_namespace,$row->page_title)->getPrefixedText(),$this->publishedSelector($pageId));
+			$selector=(int)$row->page_is_redirect===1?null:$this->choose((int)$row->page_namespace,Title::makeTitle((int)$row->page_namespace,$row->page_title)->getPrefixedText(),$this->publishedSelector($pageId));
 			$previous=$this->pages->read($pageId);
 			if($previous!=$selector){
 				$changed=true;
@@ -65,11 +63,11 @@ final readonly class PageAssociationService {
 		if($title->isExternal()||!$title->canExist()||$title->getFragment()!==''){return null;}
 		$id=$title->getArticleID();if($id<=0||$title->isRedirect()){return null;}
 		// Read current saved parser directive, also for pages not yet rebuilt after installation.
-		return $this->choose($id,$title->getNamespace(),$title->getPrefixedText(),$this->publishedSelector($id));
+		return $this->choose($title->getNamespace(),$title->getPrefixedText(),$this->publishedSelector($id));
 	}
 	/** Current parser metadata only, for the existing Bridge page property provider. */
 	public function parsedSelector(int $pageId,int $namespace,string $title,array $properties): ?PageAssociation {
-		return $this->choose($pageId,$namespace,$title,PageAssociation::fromProperties($properties));
+		return $this->choose($namespace,$title,PageAssociation::fromProperties($properties));
 	}
 	private static function identity(PageAssociation $selector,?array $record): array {
 		if($record===null){return ['status'=>'missing'];}

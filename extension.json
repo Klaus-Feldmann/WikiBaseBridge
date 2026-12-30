@@ -2,7 +2,7 @@
 	"name": "WikiBaseBridge",
 	"url": "https://github.com/Klaus-Feldmann/WikiBaseBridge",
 	"namemsg": "wbb-name",
-	"version": "1.0.0",
+	"version": "1.0.2",
 	"license-name": "GPL-2.0-or-later",
 	"author": "Softwaredesign: [https://aufeinwort.info/ Klaus Feldmann / AufEinWort], Programmierung: ChatGPT/Sophos.",
 	"type": "wikibase",
@@ -17,6 +17,8 @@
 		"WikiBaseBridge\\": "src/"
 	},
 	"Hooks": {
+		"ResourceLoaderGetConfigVars": "WikiBaseBridge\\WikidataSearchDescription::config",
+		"SearchResultProvideDescription": "WikiBaseBridge\\WikidataSearchDescription::nativeSearch",
 		"ExtensionTypes": "WikiBaseBridge\\Hooks::onExtensionTypes",
 		"ScribuntoExternalLibraries": "WikiBaseBridge\\Hooks::onScribuntoExternalLibraries",
 		"ParserFirstCallInit": "WikiBaseBridge\\Hooks::onParserFirstCallInit",
@@ -35,6 +37,9 @@
 	},
 	"ExtensionMessagesFiles": {
 		"WikiBaseBridgeMagic": "WikiBaseBridge.i18n.magic.php"
+	},
+	"APIPropModules": {
+		"wbbdescription": "WikiBaseBridge\\ApiQueryWbbDescription"
 	},
 	"APIModules": {
 		"wbbproperties": "WikiBaseBridge\\ApiProperties",
